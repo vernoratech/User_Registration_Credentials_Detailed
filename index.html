@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration Credentials - Database Documentation</title>
+    <style>
+        /* Import Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        /* CSS Variables for consistent theming */
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Dark mode variables */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-primary: #f1f5f9;
+                --text-secondary: #cbd5e1;
+                --text-muted: #94a3b8;
+                --bg-primary: #0f172a;
+                --bg-secondary: #1e293b;
+                --bg-tertiary: #334155;
+                --border-color: #334155;
+                --border-light: #475569;
+            }
+        }
+
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            min-height: 100vh;
+            font-size: 16px;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Container and layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: -0.02em;
+        }
+
+        .document-title {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 600;
+            margin: 1rem 0;
+            opacity: 0.95;
+            letter-spacing: -0.01em;
+        }
+
+        .document-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            opacity: 0.8;
+            font-weight: 400;
+            margin-bottom: 1rem;
+        }
+
+        .header-meta {
+            font-size: 0.875rem;
+            opacity: 0.7;
+            margin-top: 1rem;
+        }
+
+        /* Navigation */
+        .nav-sticky {
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+            background: var(--bg-secondary);
+        }
+
+        .print-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .print-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Main content */
+        .main-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+        }
+
+        /* Typography */
+        h1 {
+            color: var(--primary-color);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            margin: 3rem 0 1.5rem 0;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--border-color);
+            position: relative;
+            letter-spacing: -0.02em;
+        }
+
+        h1::before {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 3rem;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+
+        h2 {
+            color: var(--text-primary);
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            margin: 2.5rem 0 1rem 0;
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            color: var(--text-primary);
+            font-size: clamp(1.125rem, 2vw, 1.25rem);
+            font-weight: 600;
+            margin: 2rem 0 0.75rem 0;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 1.5rem 0;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin: 0.75rem 0;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-primary);
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+            transition: var(--transition);
+        }
+
+        tr:nth-child(even) {
+            background: var(--bg-tertiary);
+        }
+
+        tr:nth-child(even):hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .code-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .sql-comment {
+            color: #10b981;
+            font-style: italic;
+        }
+
+        /* Info boxes and highlights */
+        .info-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 1px solid #93c5fd;
+            border-left: 4px solid var(--primary-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            color: #000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #f59e0b;
+            border-left: 4px solid var(--warning-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .highlight strong {
+            color: #92400e;
+        }
+
+        /* Tags and badges */
+        .constraint-tag {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            display: inline-block;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-type {
+            color: var(--accent-color);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.75rem;
+            }
+
+            .main-content {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .header {
+                padding: 2rem 0;
+                margin-bottom: 2rem;
+            }
+
+            .nav-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .nav-links a {
+                padding: 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            table {
+                font-size: 0.75rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .code-block {
+                padding: 1rem;
+                font-size: 0.75rem;
+            }
+
+            h1 {
+                margin: 2rem 0 1rem 0;
+            }
+
+            h2 {
+                margin: 2rem 0 0.75rem 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1.5rem 0;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .nav-links a {
+                text-align: center;
+            }
+
+            table {
+                font-size: 0.7rem;
+            }
+
+            th, td {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .code-block {
+                padding: 0.75rem;
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .header {
+                background: #2563eb;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+
+            .nav-sticky {
+                display: none;
+            }
+
+            .main-content {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+
+            .code-block {
+                background: #f8f9fa;
+                color: #333;
+                border: 1px solid #ddd;
+            }
+
+            .table-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            th {
+                background: #2563eb;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+
+            .info-box, .highlight {
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+                
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles */
+        a:focus,
+        button:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            :root {
+                --primary-color: #0000ff;
+                --text-primary: #000000;
+                --bg-primary: #ffffff;
+                --border-color: #000000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="company-name">VernoraTech</div>
+                <div class="document-title">User Registration Credentials</div>
+                <div class="document-subtitle">Database Table Documentation & Implementation Guide</div>
+                <div class="header-meta">
+                    Generated on: <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-sticky">
+            <div class="container">
+                <div class="nav-content">
+                    <ul class="nav-links">
+                        <li><a href="#overview">📋 Overview</a></li>
+                        <li><a href="#structure">🗂️ Structure</a></li>
+                        <li><a href="#scripts">🛠️ Scripts</a></li>
+                        <li><a href="#usage">📊 Usage</a></li>
+                        <li><a href="#security">🔐 Security</a></li>
+                        <li><a href="#spring-boot">☕ Spring Boot</a></li>
+                    </ul>
+                    <button class="print-btn" onclick="printPDF()">🖨️ Print/Save PDF</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-content">
+
+    <h1 id="overview">📋 Table Overview</h1>
+    <p>The <strong>user_credentials</strong> table is designed to securely store user registration and authentication data. This table serves as the foundation for user management in applications, providing essential fields for user identification, authentication, and account status tracking.</p>
+
+    <div class="info-box">
+        <strong>Table Name:</strong> <code>user_credentials</code><br>
+        <strong>Purpose:</strong> Store user registration and authentication information<br>
+        <strong>Engine:</strong> InnoDB (recommended for ACID compliance)
+    </div>
+
+    <h1 id="structure">🗂️ Table Structure</h1>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Column Name</th>
+                    <th>Data Type</th>
+                    <th>Constraints</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>id</strong></td>
+                    <td><span class="data-type">INT</span> or <span class="data-type">UUID</span></td>
+                    <td><span class="constraint-tag">PRIMARY KEY</span></td>
+                    <td>A unique identifier for the user. Use INT with AUTO_INCREMENT for simplicity or UUID for distributed systems.</td>
+                </tr>
+                <tr>
+                    <td><strong>email</strong></td>
+                    <td><span class="data-type">VARCHAR(255)</span></td>
+                    <td><span class="constraint-tag">UNIQUE</span> <span class="constraint-tag">NOT NULL</span></td>
+                    <td>The user's email address, used for both login and communication. Must be unique across all users.</td>
+                </tr>
+                <tr>
+                    <td><strong>password_hash</strong></td>
+                    <td><span class="data-type">VARCHAR(255)</span></td>
+                    <td><span class="constraint-tag">NOT NULL</span></td>
+                    <td>A securely hashed version of the user's password to protect their credentials. Never store plain text passwords.</td>
+                </tr>
+                <tr>
+                    <td><strong>email_verified</strong></td>
+                    <td><span class="data-type">BOOLEAN</span></td>
+                    <td><span class="constraint-tag">DEFAULT: FALSE</span></td>
+                    <td>A flag that indicates whether the user has confirmed their email address through verification process.</td>
+                </tr>
+                <tr>
+                    <td><strong>is_active</strong></td>
+                    <td><span class="data-type">BOOLEAN</span></td>
+                    <td><span class="constraint-tag">DEFAULT: TRUE</span></td>
+                    <td>A flag to enable or disable a user's account. Setting this to FALSE can temporarily or permanently suspend access.</td>
+                </tr>
+                <tr>
+                    <td><strong>last_login</strong></td>
+                    <td><span class="data-type">TIMESTAMP</span></td>
+                    <td><span class="constraint-tag">NULLABLE</span></td>
+                    <td>Records the timestamp of the user's most recent login, useful for tracking activity and security monitoring.</td>
+                </tr>
+                <tr>
+                    <td><strong>created_at</strong></td>
+                    <td><span class="data-type">TIMESTAMP</span></td>
+                    <td><span class="constraint-tag">DEFAULT: CURRENT_TIMESTAMP</span></td>
+                    <td>A timestamp that records the exact date and time the user account was created. Automatically set on insertion.</td>
+                </tr>
+                <tr>
+                    <td><strong>updated_at</strong></td>
+                    <td><span class="data-type">TIMESTAMP</span></td>
+                    <td><span class="constraint-tag">DEFAULT: CURRENT_TIMESTAMP ON UPDATE</span></td>
+                    <td>A timestamp that is automatically updated whenever the user's record is modified. Tracks last modification time.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h1 id="scripts">🛠️ Table Creation Scripts</h1>
+    
+    <h2>MySQL/MariaDB Implementation</h2>
+    <div class="code-block">-- Create user_credentials table for MySQL/MariaDB
+CREATE TABLE user_credentials (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email_verified BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    -- Add indexes for better performance
+    INDEX idx_email (email),
+    INDEX idx_active_users (is_active),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</div>
+
+    <h2>PostgreSQL Implementation</h2>
+    <div class="code-block">-- Create user_credentials table for PostgreSQL
+CREATE TABLE user_credentials (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email_verified BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create indexes for better performance
+CREATE INDEX idx_user_email ON user_credentials(email);
+CREATE INDEX idx_active_users ON user_credentials(is_active);
+CREATE INDEX idx_created_at ON user_credentials(created_at);
+
+-- Create trigger for updated_at auto-update
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+CREATE TRIGGER update_user_credentials_updated_at 
+    BEFORE UPDATE ON user_credentials 
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();</div>
+
+    <h2>UUID-based Implementation (PostgreSQL)</h2>
+    <div class="code-block">-- Create user_credentials table with UUID primary key
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE user_credentials (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email_verified BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</div>
+
+    <h1 id="usage">📊 Sample Data and Usage</h1>
+    
+    <h2>Insert New User</h2>
+    <div class="code-block">-- Insert a new user registration
+INSERT INTO user_credentials (email, password_hash) 
+VALUES ('john.doe@example.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/Dh9Ux1.abc123');
+
+-- The created_at and updated_at will be automatically set
+-- email_verified defaults to FALSE
+-- is_active defaults to TRUE</div>
+
+    <h2>Update User Information</h2>
+    <div class="code-block">-- Update user's email verification status
+UPDATE user_credentials 
+SET email_verified = TRUE 
+WHERE email = 'john.doe@example.com';
+
+-- Update last login timestamp
+UPDATE user_credentials 
+SET last_login = CURRENT_TIMESTAMP 
+WHERE email = 'john.doe@example.com';
+
+-- Deactivate user account
+UPDATE user_credentials 
+SET is_active = FALSE 
+WHERE email = 'john.doe@example.com';</div>
+
+    <h2>Common Queries</h2>
+    <div class="code-block">-- Find active users
+SELECT id, email, created_at, last_login 
+FROM user_credentials 
+WHERE is_active = TRUE;
+
+-- Find unverified users
+SELECT id, email, created_at 
+FROM user_credentials 
+WHERE email_verified = FALSE;
+
+-- Find users who haven't logged in recently
+SELECT id, email, last_login 
+FROM user_credentials 
+WHERE last_login < DATE_SUB(NOW(), INTERVAL 30 DAY) 
+   OR last_login IS NULL;</div>
+
+    <h1 id="security">🔐 Security Considerations</h1>
+    
+    <div class="highlight">
+        <strong style="color: #000;">⚠️ Important Security Notes:</strong>
+        <ul>
+            <li style="color: #000;"><strong>Password Hashing:</strong > Always use strong hashing algorithms like bcrypt, scrypt, or Argon2</li>
+            <li style="color: #000;"><strong>Salt:</strong> Use unique salts for each password (modern hashing libraries handle this automatically)</li>
+            <li style="color: #000;"><strong>Email Validation:</strong> Implement proper email format validation before insertion</li>
+            <li style="color: #000;"><strong>Rate Limiting:</strong> Implement login attempt rate limiting to prevent brute force attacks</li>
+        </ul>
+    </div>
+
+    <h2>Password Hashing Example (bcrypt)</h2>
+    <div class="code-block">-- Example password hashing in different languages:
+
+// Node.js with bcrypt
+const bcrypt = require('bcrypt');
+const saltRounds = 12;
+const hashedPassword = await bcrypt.hash(plainPassword, saltRounds);
+
+// Python with bcrypt
+import bcrypt
+hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+
+// PHP with password_hash
+$hashed = password_hash($password, PASSWORD_DEFAULT);</div>
+
+    <h1>📈 Performance Optimizations</h1>
+    
+    <ul>
+        <li><strong>Indexes:</strong> Email column is indexed for fast lookups during login</li>
+        <li><strong>Active Users Index:</strong> Speeds up queries filtering by account status</li>
+        <li><strong>Created Date Index:</strong> Useful for reporting and analytics</li>
+        <li><strong>Partitioning:</strong> Consider date-based partitioning for very large user bases</li>
+    </ul>
+
+    <h1>🔄 Maintenance Operations</h1>
+    
+    <h2>Cleanup Inactive Users</h2>
+    <div class="code-block">-- Archive users inactive for more than 2 years
+UPDATE user_credentials 
+SET is_active = FALSE 
+WHERE last_login < DATE_SUB(NOW(), INTERVAL 2 YEAR) 
+  AND is_active = TRUE;</div>
+
+    <h2>User Statistics</h2>
+    <div class="code-block">-- Get user registration statistics
+SELECT 
+    DATE(created_at) as registration_date,
+    COUNT(*) as new_users
+FROM user_credentials 
+GROUP BY DATE(created_at) 
+ORDER BY registration_date DESC;</div>
+
+    <h1 id="spring-boot">☕ Spring Boot Implementation</h1>
+    
+    <h2>📦 Dependencies (pom.xml)</h2>
+    <div class="code-block">&lt;dependencies&gt;
+    &lt;!-- Spring Boot Starter Web --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- Spring Boot Starter Data JPA --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- Spring Boot Starter Security --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- Spring Boot Starter Validation --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- JWT Token Support --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+        &lt;artifactId&gt;jjwt-api&lt;/artifactId&gt;
+        &lt;version&gt;0.12.3&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+        &lt;artifactId&gt;jjwt-impl&lt;/artifactId&gt;
+        &lt;version&gt;0.12.3&lt;/version&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+        &lt;artifactId&gt;jjwt-jackson&lt;/artifactId&gt;
+        &lt;version&gt;0.12.3&lt;/version&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- MySQL Driver --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;mysql&lt;/groupId&gt;
+        &lt;artifactId&gt;mysql-connector-java&lt;/artifactId&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</div>
+
+    <h2>🏗️ Entity Class</h2>
+    <div class="code-block">package com.vernoraTech.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "user_credentials")
+@EntityListeners(AuditingEntityListener.class)
+public class UserCredentials {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(unique = true, nullable = false)
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
+    @Size(max = 255, message = "Email must not exceed 255 characters")
+    private String email;
+    
+    @Column(name = "password_hash", nullable = false)
+    @NotBlank(message = "Password is required")
+    @Size(max = 255, message = "Password hash too long")
+    private String passwordHash;
+    
+    @Column(name = "email_verified", nullable = false)
+    private Boolean emailVerified = false;
+    
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
+    
+    @Column(name = "last_login")
+    private LocalDateTime lastLogin;
+    
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+    
+    // Constructors
+    public UserCredentials() {}
+    
+    public UserCredentials(String email, String passwordHash) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+    }
+    
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    
+    public Boolean getEmailVerified() { return emailVerified; }
+    public void setEmailVerified(Boolean emailVerified) { this.emailVerified = emailVerified; }
+    
+    public Boolean getIsActive() { return isActive; }
+    public void setIsActive(Boolean isActive) { this.isActive = isActive; }
+    
+    public LocalDateTime getLastLogin() { return lastLogin; }
+    public void setLastLogin(LocalDateTime lastLogin) { this.lastLogin = lastLogin; }
+    
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+}</div>
+
+    <h2>🗃️ Repository Interface</h2>
+    <div class="code-block">package com.vernoraTech.repository;
+
+import com.vernoraTech.entity.UserCredentials;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface UserCredentialsRepository extends JpaRepository&lt;UserCredentials, Long&gt; {
+    
+    // Find user by email
+    Optional&lt;UserCredentials&gt; findByEmail(String email);
+    
+    // Find user by email and active status
+    Optional&lt;UserCredentials&gt; findByEmailAndIsActive(String email, Boolean isActive);
+    
+    // Check if email exists
+    boolean existsByEmail(String email);
+    
+    // Find all active users
+    List&lt;UserCredentials&gt; findByIsActive(Boolean isActive);
+    
+    // Find users by email verification status
+    List&lt;UserCredentials&gt; findByEmailVerified(Boolean emailVerified);
+    
+    // Update last login time
+    @Modifying
+    @Query("UPDATE UserCredentials u SET u.lastLogin = :loginTime WHERE u.id = :id")
+    void updateLastLogin(@Param("id") Long id, @Param("loginTime") LocalDateTime loginTime);
+    
+    // Update email verification status
+    @Modifying
+    @Query("UPDATE UserCredentials u SET u.emailVerified = true WHERE u.email = :email")
+    void verifyEmail(@Param("email") String email);
+    
+    // Deactivate inactive users
+    @Modifying
+    @Query("UPDATE UserCredentials u SET u.isActive = false WHERE u.lastLogin &lt; :cutoffDate")
+    void deactivateInactiveUsers(@Param("cutoffDate") LocalDateTime cutoffDate);
+}</div>
+
+    <h2>📝 DTO Classes</h2>
+    <div class="code-block">// Registration Request DTO
+package com.vernoraTech.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public class RegisterRequest {
+    
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
+    private String email;
+    
+    @NotBlank(message = "Password is required")
+    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
+    private String password;
+    
+    // Constructors, Getters and Setters
+    public RegisterRequest() {}
+    
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+}
+
+// Login Request DTO
+package com.vernoraTech.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public class LoginRequest {
+    
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
+    private String email;
+    
+    @NotBlank(message = "Password is required")
+    private String password;
+    
+    // Constructors, Getters and Setters
+    public LoginRequest() {}
+    
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+}
+
+// Authentication Response DTO
+package com.vernoraTech.dto;
+
+public class AuthResponse {
+    private String token;
+    private String type = "Bearer";
+    private String email;
+    private Boolean emailVerified;
+    private String message;
+    
+    public AuthResponse(String token, String email, Boolean emailVerified, String message) {
+        this.token = token;
+        this.email = email;
+        this.emailVerified = emailVerified;
+        this.message = message;
+    }
+    
+    // Getters and Setters
+    public String getToken() { return token; }
+    public void setToken(String token) { this.token = token; }
+    
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    
+    public Boolean getEmailVerified() { return emailVerified; }
+    public void setEmailVerified(Boolean emailVerified) { this.emailVerified = emailVerified; }
+    
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
+}</div>
+
+    <h2>🔐 JWT Utility Service</h2>
+    <div class="code-block">package com.vernoraTech.service;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.util.Date;
+
+@Service
+public class JwtTokenService {
+    
+    @Value("${jwt.secret:VernoraTechSecretKeyForJWTTokenGenerationAndValidation2024}")
+    private String jwtSecret;
+    
+    @Value("${jwt.expiration:86400}")
+    private int jwtExpirationInMs;
+    
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes());
+    }
+    
+    public String generateToken(String email, Long userId) {
+        Date expiryDate = new Date(System.currentTimeMillis() + jwtExpirationInMs * 1000);
+        
+        return Jwts.builder()
+                .setSubject(email)
+                .claim("userId", userId)
+                .setIssuedAt(new Date())
+                .setExpiration(expiryDate)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS512)
+                .compact();
+    }
+    
+    public String getEmailFromToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        
+        return claims.getSubject();
+    }
+    
+    public Long getUserIdFromToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        
+        return claims.get("userId", Long.class);
+    }
+    
+    public boolean validateToken(String token) {
+        try {
+            Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+    
+    public Date getExpirationDateFromToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        
+        return claims.getExpiration();
+    }
+    
+    public boolean isTokenExpired(String token) {
+        Date expiration = getExpirationDateFromToken(token);
+        return expiration.before(new Date());
+    }
+}</div>
+
+    <h2>⚙️ Authentication Service</h2>
+    <div class="code-block">package com.vernoraTech.service;
+
+import com.vernoraTech.dto.AuthResponse;
+import com.vernoraTech.dto.LoginRequest;
+import com.vernoraTech.dto.RegisterRequest;
+import com.vernoraTech.entity.UserCredentials;
+import com.vernoraTech.repository.UserCredentialsRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+@Service
+@Transactional
+public class AuthService {
+    
+    @Autowired
+    private UserCredentialsRepository userRepository;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private JwtTokenService jwtTokenService;
+    
+    public AuthResponse register(RegisterRequest request) {
+        // Check if email already exists
+        if (userRepository.existsByEmail(request.getEmail())) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Email already registered. Please use a different email or try logging in.");
+        }
+        
+        try {
+            // Create new user
+            UserCredentials user = new UserCredentials();
+            user.setEmail(request.getEmail());
+            user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+            user.setEmailVerified(false);
+            user.setIsActive(true);
+            
+            // Save user
+            user = userRepository.save(user);
+            
+            // Generate JWT token
+            String token = jwtTokenService.generateToken(user.getEmail(), user.getId());
+            
+            return new AuthResponse(token, user.getEmail(), user.getEmailVerified(), 
+                "Registration successful! Please verify your email address.");
+            
+        } catch (Exception e) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Registration failed. Please try again.");
+        }
+    }
+    
+    public AuthResponse login(LoginRequest request) {
+        Optional&lt;UserCredentials&gt; userOpt = userRepository.findByEmail(request.getEmail());
+        
+        if (!userOpt.isPresent()) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Invalid email or password.");
+        }
+        
+        UserCredentials user = userOpt.get();
+        
+        // Check if account is active
+        if (!user.getIsActive()) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Account is deactivated. Please contact support.");
+        }
+        
+        // Verify password
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Invalid email or password.");
+        }
+        
+        try {
+            // Update last login time
+            userRepository.updateLastLogin(user.getId(), LocalDateTime.now());
+            
+            // Generate JWT token
+            String token = jwtTokenService.generateToken(user.getEmail(), user.getId());
+            
+            String message = user.getEmailVerified() ? 
+                "Login successful!" : 
+                "Login successful! Please verify your email address for full access.";
+            
+            return new AuthResponse(token, user.getEmail(), user.getEmailVerified(), message);
+            
+        } catch (Exception e) {
+            return new AuthResponse(null, request.getEmail(), false, 
+                "Login failed. Please try again.");
+        }
+    }
+    
+    public boolean verifyEmail(String email) {
+        try {
+            userRepository.verifyEmail(email);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    public Optional&lt;UserCredentials&gt; findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+}</div>
+
+    <h2>🌐 REST Controller</h2>
+    <div class="code-block">package com.vernoraTech.controller;
+
+import com.vernoraTech.dto.AuthResponse;
+import com.vernoraTech.dto.LoginRequest;
+import com.vernoraTech.dto.RegisterRequest;
+import com.vernoraTech.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*", maxAge = 3600)
+public class AuthController {
+    
+    @Autowired
+    private AuthService authService;
+    
+    @PostMapping("/register")
+    public ResponseEntity&lt;?&gt; register(@Valid @RequestBody RegisterRequest request) {
+        try {
+            AuthResponse response = authService.register(request);
+            
+            if (response.getToken() != null) {
+                return ResponseEntity.ok(response);
+            } else {
+                Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+                error.put("error", response.getMessage());
+                return ResponseEntity.badRequest().body(error);
+            }
+            
+        } catch (Exception e) {
+            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+            error.put("error", "Registration failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+    
+    @PostMapping("/login")
+    public ResponseEntity&lt;?&gt; login(@Valid @RequestBody LoginRequest request) {
+        try {
+            AuthResponse response = authService.login(request);
+            
+            if (response.getToken() != null) {
+                return ResponseEntity.ok(response);
+            } else {
+                Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+                error.put("error", response.getMessage());
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+            }
+            
+        } catch (Exception e) {
+            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+            error.put("error", "Login failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+    
+    @PostMapping("/verify-email")
+    public ResponseEntity&lt;?&gt; verifyEmail(@RequestParam String email) {
+        try {
+            boolean verified = authService.verifyEmail(email);
+            
+            Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();
+            if (verified) {
+                response.put("success", true);
+                response.put("message", "Email verified successfully!");
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("success", false);
+                response.put("message", "Email verification failed.");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+        } catch (Exception e) {
+            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+            error.put("error", "Email verification failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+    
+    @GetMapping("/profile")
+    public ResponseEntity&lt;?&gt; getProfile(@RequestHeader("Authorization") String authHeader) {
+        try {
+            // This endpoint would be protected by JWT middleware
+            // Implementation would extract user details from token
+            Map&lt;String, String&gt; response = new HashMap&lt;&gt;();
+            response.put("message", "Profile endpoint - protected by JWT middleware");
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            Map&lt;String, String&gt; error = new HashMap&lt;&gt;();
+            error.put("error", "Failed to get profile: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+}</div>
+
+    <h2>🛡️ JWT Authentication Filter (Middleware)</h2>
+    <div class="code-block">package com.vernoraTech.middleware;
+
+import com.vernoraTech.service.JwtTokenService;
+import com.vernoraTech.service.AuthService;
+import com.vernoraTech.entity.UserCredentials;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.Optional;
+
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    
+    @Autowired
+    private JwtTokenService jwtTokenService;
+    
+    @Autowired
+    private AuthService authService;
+    
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, 
+                                    HttpServletResponse response, 
+                                    FilterChain filterChain) throws ServletException, IOException {
+        
+        try {
+            String jwt = getJwtFromRequest(request);
+            
+            if (StringUtils.hasText(jwt) && jwtTokenService.validateToken(jwt)) {
+                String email = jwtTokenService.getEmailFromToken(jwt);
+                Long userId = jwtTokenService.getUserIdFromToken(jwt);
+                
+                // Verify user exists and is active
+                Optional&lt;UserCredentials&gt; userOpt = authService.findByEmail(email);
+                
+                if (userOpt.isPresent() && userOpt.get().getIsActive()) {
+                    UserCredentials user = userOpt.get();
+                    
+                    // Create authentication token
+                    UsernamePasswordAuthenticationToken authentication = 
+                        new UsernamePasswordAuthenticationToken(
+                            user.getEmail(), 
+                            null, 
+                            null // You can add roles/authorities here
+                        );
+                    
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    
+                    // Set authentication in security context
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    
+                    // Add user info to request attributes for easy access
+                    request.setAttribute("currentUserId", userId);
+                    request.setAttribute("currentUserEmail", email);
+                    request.setAttribute("currentUser", user);
+                }
+            }
+        } catch (Exception ex) {
+            logger.error("Could not set user authentication in security context", ex);
+        }
+        
+        filterChain.doFilter(request, response);
+    }
+    
+    private String getJwtFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+        return null;
+    }
+}</div>
+
+    <h2>⚙️ Security Configuration</h2>
+    <div class="code-block">package com.vernoraTech.config;
+
+import com.vernoraTech.middleware.JwtAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+    
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+    
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.cors().and().csrf().disable()
+            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and()
+            .authorizeHttpRequests(authz -&gt; authz
+                .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify-email").permitAll()
+                .requestMatchers("/actuator/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .anyRequest().authenticated()
+            );
+        
+        // Add JWT filter
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        
+        return http.build();
+    }
+    
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(Arrays.asList("*"));
+        configuration.setAllowCredentials(true);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}</div>
+
+    <h2>🗂️ Application Configuration</h2>
+    <div class="code-block"># application.properties
+server.port=8080
+server.servlet.context-path=/vernora-api
+
+# Database Configuration
+spring.datasource.url=jdbc:mysql://localhost:3306/vernora_tech_db?useSSL=false&serverTimezone=UTC
+spring.datasource.username=your_db_username
+spring.datasource.password=your_db_password
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# JPA Configuration
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+spring.jpa.properties.hibernate.format_sql=true
+
+# Enable JPA Auditing
+spring.jpa.properties.hibernate.enable_lazy_load_no_trans=true
+
+# JWT Configuration
+jwt.secret=VernoraTechSecretKeyForJWTTokenGenerationAndValidation2024
+jwt.expiration=86400
+
+# Logging Configuration
+logging.level.com.vernoraTech=DEBUG
+logging.level.org.springframework.security=DEBUG
+
+# Enable JPA Auditing
+spring.data.jpa.repositories.enabled=true</div>
+
+    <h2>🔧 Main Application Class</h2>
+    <div class="code-block">package com.vernoraTech;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+
+@SpringBootApplication
+@EnableJpaAuditing
+public class VernoraTechApplication {
+    
+    public static void main(String[] args) {
+        SpringApplication.run(VernoraTechApplication.class, args);
+    }
+}</div>
+
+    <h2>📡 API Endpoints Documentation</h2>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Endpoint</th>
+                    <th>Method</th>
+                    <th>Description</th>
+                    <th>Request Body</th>
+                    <th>Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>/api/auth/register</strong></td>
+                    <td><span class="data-type">POST</span></td>
+                    <td>Register a new user account</td>
+                    <td>RegisterRequest (email, password)</td>
+                    <td>AuthResponse with JWT token</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+        </div> <!-- End main-content -->
+
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2025 VernoraTech. All rights reserved. | Database Documentation & Implementation Guide</p>
+            </div>
+        </footer>
+    </div> <!-- End container -->
+
+    <script>
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        
+        // Print functionality
+        function printPDF() {
+            window.print();
+        }
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-links a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add active state to navigation links based on scroll position
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('h1[id]');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.position = 'relative';
+            block.style.cursor = 'pointer';
+            
+            block.addEventListener('click', () => {
+                const text = block.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    // Show temporary feedback
+                    const originalBg = block.style.background;
+                    block.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                    setTimeout(() => {
+                        block.style.background = originalBg;
+                    }, 1000);
+                });
+            });
+            
+            // Add hover effect
+            block.addEventListener('mouseenter', () => {
+                block.style.transform = 'scale(1.01)';
+                block.style.transition = 'transform 0.2s ease';
+            });
+            
+            block.addEventListener('mouseleave', () => {
+                block.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
